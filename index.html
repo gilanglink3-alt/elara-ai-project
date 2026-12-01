@@ -138,6 +138,24 @@ h1{font:400 clamp(36px,7.2vw,64px)/1.08 var(--serif);letter-spacing:-.02em;max-w
 .chev{color:var(--muted);margin-top:34px;animation:bob 1.2s ease-in-out infinite alternate}
 .chev .ic{width:22px;height:22px}
 @keyframes bob{from{transform:translateY(-1px)}to{transform:translateY(2px)}}
+/* tombol bertumpuk + info instal */
+.dl{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:min(320px,100%);margin-top:30px}
+.dl .cta{margin-top:0;justify-content:center}
+.or{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.cta.ghost:hover{border-color:var(--accent);box-shadow:none}
+.info{width:min(440px,100%);margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.it-tb{width:100%;border-collapse:collapse}
+.it-tb tr{transition:background .2s}
+.it-tb tr+tr{border-top:1px solid var(--line)}
+.it-tb tr:nth-child(odd){background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.it-tb tr:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.it-tb th,.it-tb td{padding:12px 14px;vertical-align:middle;text-align:left;font-weight:400}
+.it-tb th{width:46%;white-space:nowrap}
+.it-tb th .em{width:26px;height:26px;border-radius:8px;margin-right:10px;vertical-align:middle}
+.it-tb th .em .ic{width:14px;height:14px}
+.it-tb td{font-size:14px;font-weight:500;line-height:1.5;border-left:1px solid var(--line)}
 /* statistik */
 .stats{padding:0;border:0}
 .sg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:32px 0 56px}
@@ -340,7 +358,19 @@ footer .tg{font-size:11px;font-weight:700;padding:2px 10px;margin-bottom:6px}
 <section class="hero" aria-labelledby="h1">
  <h1 id="h1" class="it" style="--i:2">Halo! Aku <em>Elara</em>, asisten AI pribadi kamu</h1>
  <p class="lead it" style="--i:3">Tanyakan apa saja dari pertanyaan kecil yang mengusik rasa penasaran, hingga persoalan yang menuntut pikiran jernih. Elara menjawab dengan cepat, ringan, dan tenang</p>
- <div class="it" style="--i:4"><a id="cta" class="cta" href="chat.html">Mulai Elara</a></div>
+ <div class="it dl" style="--i:4">
+  <a id="cta" class="cta" href="chat.html">Mulai Elara di browser</a>
+  <div class="or" aria-hidden="true"><span>atau</span></div>
+  <a class="cta ghost" href="https://github.com/gilanglink3-alt/elara-ai/releases/latest/download/Elara-1.9.apk">Unduh APK</a>
+ </div>
+ <div class="info it" style="--i:5">
+  <table class="it-tb">
+   <tr><th><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-cpu"/></svg></span><span class="lb">Perangkat</span></th><td>Android</td></tr>
+   <tr><th><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><span class="lb">Versi</span></th><td>1.9</td></tr>
+   <tr><th><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="lb">Sumber</span></th><td>GitHub Releases</td></tr>
+   <tr><th><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="lb">Saat memasang</span></th><td>Izinkan instal dari sumber di luar Play Store</td></tr>
+  </table>
+ </div>
 </section>
 
 <section class="stats" aria-label="Ringkasan Elara">
@@ -486,7 +516,7 @@ nama = <span class="s">"Lain"</span>;     <span class="c">// TypeError</span></p
 
 <section aria-labelledby="t-me"><div class="wrap">
  <div class="eb rv"><span class="em"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></span><span class="lb">Pencipta</span></div>
-<h2<h2 id="t-me" class="rv">Di balik <em>Elara</em></h2>
+<h2 id="t-me" class="rv">Di balik <em>Elara</em></h2>
 <div class="body">
  <div class="bio rv"><span class="av" aria-hidden="true"></span><div><b>Gilang Armanda Putra</b><div class="sb">Pencipta dan developer · 19 tahun · Lulusan SMK · Indonesia</div>
   <div class="tags"><span class="tg"><svg class="ic"><use href="#i-code"/></svg>Open source</span><span class="tg"><svg class="ic"><use href="#i-leaf"/></svg>Ringan dan cepat</span></div></div></div>
@@ -690,4 +720,4 @@ const CHAT_URL = "chat.html"; // ganti sesuai lokasi aplikasi chat
 })();
 </script>
 </body>
-                                  </html>
+</html>
