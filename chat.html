@@ -598,6 +598,11 @@ header{position:relative;z-index:8}
     <span class="about-tx"><b>Tentang Elara</b><small>Info aplikasi, model &amp; lisensi</small></span>
     <svg class="about-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
   </button>
+  <button class="keybtn aboutbtn" id="chessOpen" type="button" aria-label="Main Catur Elara — buka permainan catur">
+    <span class="about-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg></span>
+    <span class="about-tx"><b>Catur Elara</b><small>Main catur vs Stockfish</small></span>
+    <svg class="about-arrow" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -1236,6 +1241,7 @@ async function refreshIdeas(redraw) {
 
   const closeSide = () => document.body.classList.remove("open");
   $("menu").onclick = () => document.body.classList.add("open");
+  $("chessOpen").onclick = () => { location.href = "catur-elara-online.html"; };
   $("scrim").onclick = closeSide;
 
   function fmtTime(ts) {
