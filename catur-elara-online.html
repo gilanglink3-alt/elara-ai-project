@@ -2,7 +2,7 @@
 <html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f3ec">
 <meta name="color-scheme" content="light dark">
 <title>Catur Elara — lawan Stockfish 19</title>
@@ -24,6 +24,8 @@
   --accent-ring:rgba(47,107,15,.16);
   --accent-glow:rgba(47,107,15,.3);
   --err:#b42318;
+  --err-soft:#fbe4e0;
+  --err-border:#efb9b2;
   --warn:#8a5a00;
   --warn-soft:#f7eed8;
   --warn-border:#e3d2a4;
@@ -83,6 +85,8 @@
   --accent-ring:rgba(198,242,107,.2);
   --accent-glow:rgba(198,242,107,.3);
   --err:#ff8a80;
+  --err-soft:#3a1714;
+  --err-border:#6e2c26;
   --warn:#e8bc6c;
   --warn-soft:#2a2415;
   --warn-border:#4a3f22;
@@ -313,10 +317,21 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--spinner-track);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
 
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.actions.is-online{grid-template-columns:repeat(6,1fr);gap:6px}
+.actions.is-online{grid-template-columns:repeat(3,1fr);gap:8px}
 .actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
-.actions.is-online .act{flex-direction:column;gap:3px;min-height:56px;padding:0 2px;font-size:10.5px;letter-spacing:0}
-.actions.is-online .act .i{width:18px;height:18px}
+.actions.is-online #btnResign{order:1}
+.actions.is-online #btnDraw{order:2}
+.actions.is-online #btnChat{order:3}
+.actions.is-online #btnMoves{order:4}
+.actions.is-online #btnFlip{order:5}
+.actions.is-online #btnLeave{order:6}
+.actions .act{position:relative}
+.cbadge{
+  position:absolute;top:5px;right:7px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
+  background:var(--err);color:#fff;font-size:10px;font-weight:800;line-height:1;
+  display:grid;place-items:center;box-shadow:0 0 0 2px var(--surface);
+}
+.actions.is-online #btnResign .i{color:var(--err)}
 
 /* chat + draw sheets */
 .chat-list{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto;padding:2px;margin:0 0 12px}
@@ -449,6 +464,20 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .result p{margin:0 auto 19px;max-width:310px;font-size:13.5px;line-height:1.6;color:var(--muted);font-weight:500}
 .result .row{display:flex;flex-direction:column;gap:8px}
 
+/* resign confirm */
+.btn.danger{background:var(--err);color:#fff;box-shadow:0 10px 24px -14px rgba(180,35,24,.6)}
+.btn.danger:hover{filter:brightness(1.06)}
+.confirm{text-align:center}
+.cico{
+  width:64px;height:64px;margin:2px auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:var(--err-soft);border:1px solid var(--err-border);color:var(--err);
+}
+.cico svg{width:30px;height:30px}
+.confirm h2{margin:0 0 8px;font-family:var(--font-serif);font-weight:400;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.confirm p{margin:0 auto 18px;max-width:300px;font-size:13.5px;line-height:1.6;color:var(--muted);font-weight:500}
+.confirm-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.confirm-row .btn{height:48px;font-size:13.5px;border-radius:13px}
+
 /* promotion */
 .promo-sub{margin:-4px 0 14px;font-size:13px;color:var(--muted);line-height:1.5}
 .promo-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -473,6 +502,17 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   transition:opacity .2s ease,transform .22s var(--ease);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.chat-pop{
+  position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));z-index:88;
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;
+  max-width:min(84vw,380px);background:var(--surface);color:var(--ink);
+  border:1px solid var(--accent-border);border-radius:14px;
+  padding:9px 13px;font-size:12.5px;line-height:1.4;font-weight:500;
+  box-shadow:0 16px 34px -18px rgba(8,12,6,.55);
+  transition:opacity .2s ease,transform .24s var(--ease);
+}
+.chat-pop b{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+.chat-pop.in{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- move quality & coach ---------- */
 .qb{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 7px;border-radius:8px;border:1px solid transparent;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:.01em}
@@ -530,6 +570,9 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   .avatar{width:34px;height:34px;border-radius:11px}
   .avatar.king svg{width:27px;height:27px}
   .act{min-height:44px}
+  .actions.is-online .act{min-height:40px}
+  .actions.is-online{gap:6px}
+  body.online-mode .saySlot{display:none}
   .coach{min-height:48px}
 }
 @media (max-width:350px){
@@ -611,9 +654,12 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   .moves-panel .moves .empty-note{padding:22px 10px}
   .actions{grid-area:7/2;gap:12px}
   .actions:not(.is-online){grid-template-columns:repeat(3,1fr)}
-  .actions.is-online{grid-template-columns:repeat(5,1fr);gap:8px}
-  .actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
-  .actions.is-online .act{flex-direction:column;gap:4px;min-height:60px;font-size:11px}
+  .actions.is-online{grid-template-columns:repeat(5,1fr);gap:10px}
+  .actions.is-online #btnFlip{order:1}
+  .actions.is-online #btnResign{order:2}
+  .actions.is-online #btnDraw{order:3}
+  .actions.is-online #btnChat{order:4}
+  .actions.is-online #btnLeave{order:5}
   #btnMoves{display:none}
   #oppBar .player,#meBar .player{align-items:flex-start}
   .overlay{align-items:center;padding:24px}
@@ -672,7 +718,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
       <button class="act" id="btnMoves" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span>Langkah</span></button>
       <button class="act" id="btnResign" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4 1 4 1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Serah</span></button>
       <button class="act" id="btnDraw" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h5a2 2 0 0 1 2 2 2 2 0 0 0 2 2h5"/><path d="M5 8c0 2.5 1 4 3 4.5"/><path d="M20 8c0 2.5-1 4-3 4.5"/></svg><span>Seri</span></button>
-      <button class="act" id="btnChat" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
+      <button class="act" id="btnChat" type="button" hidden><span class="cbadge" id="chatBadge" hidden></span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
       <button class="act" id="btnLeave" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
     </div>
 
@@ -815,8 +861,20 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
     </div>
     <div class="chat-list" id="chatList" aria-live="polite"></div>
     <div class="chat-row">
-      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Kirim pesan ke lawan\u2026" autocomplete="off" aria-label="Pesan chat">
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" autocomplete="off" aria-label="Pesan chat">
       <button type="button" class="btn primary chat-send" id="btnChatSend">Kirim</button>
+    </div>
+  </section>
+
+  <section class="sheet slim" id="sheet-resign" role="dialog" aria-modal="true" aria-labelledby="t-resign">
+    <div class="confirm">
+      <span class="cico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4 1 4 1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span>
+      <h2 id="t-resign">Menyerah?</h2>
+      <p>Permainan langsung berakhir dan lawan menang. Tidak bisa dibatalkan.</p>
+      <div class="confirm-row">
+        <button type="button" class="btn ghost block" id="btnResignCancel">Lanjut main</button>
+        <button type="button" class="btn danger block" id="btnResignYes">Ya, menyerah</button>
+      </div>
     </div>
   </section>
 
@@ -833,6 +891,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden></div>
 
 <script id="sf-js" type="text/plain">/*!
  * Stockfish.js 19 (c) 2026, Chess.com, LLC
@@ -4624,6 +4683,13 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (Array.isArray(online.chat)) renderChat();
     handleDrawOffer(room);
     renderStatus();
+    renderPlayers();
+    var newest = lastOppChat();
+    if (newest && newest.ts > lastChatTs) {
+      lastChatTs = newest.ts;
+      showChatPop();
+    }
+    if (activeSheet === 'sheet-chat') markChatSeen(); else updateChatBadge();
     checkOnlineResult();
   }
 
@@ -4723,12 +4789,17 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     moveTags = h.map(function () { return null; });
     evalView = null;
     flipped = online.color === 'b';
+    chatSeen = Date.now();
+    lastChatTs = 0;
     closeSheet();
+    hideChatPop();
+    updateChatBadge();
     renderAll();
     sfx('start');
     startOnlineSync();
     startOnlineBeat();
     checkOnlineResult();
+    if (!getResult()) kick();
   }
 
   function applyRemoteRoom(room) {
@@ -4737,7 +4808,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     game = g;
     var h = game.history({ verbose: true });
     lastMove = h.length ? { from: h[h.length - 1].from, to: h[h.length - 1].to } : null;
-    moveTags = h.map(function () { return null; });
+    moveTags = h.map(function (m, i) { return i < prevLen ? (moveTags[i] || null) : null; });
     hint = null;
     hintLoading = false;
     clearSelection();
@@ -4746,6 +4817,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       var mv = h[h.length - 1];
       playMoveSound(mv, getResult(), game.inCheck());
     }
+    if (settings.mode === 'online' && !getResult()) kick();
   }
 
   function pollOnline() {
@@ -4856,6 +4928,61 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
 
   /* chat */
   var chatDirty = false;
+  var chatSeen = 0;
+  var chatPopTimer = 0;
+  var lastChatTs = 0;
+  function lastOppChat() {
+    var chat = Array.isArray(online.chat) ? online.chat : [];
+    for (var i = chat.length - 1; i >= 0; i--) {
+      var m = chat[i];
+      if (m && m.from && m.from !== online.cid && m.text) return { text: String(m.text).slice(0, 90), ts: m.ts || 0 };
+    }
+    return null;
+  }
+  function hideChatPop() {
+    var el = $('#chatPop');
+    if (!el) return;
+    el.classList.remove('in');
+    el.hidden = true;
+  }
+  function showChatPop() {
+    if (settings.mode !== 'online') return;
+    var el = $('#chatPop');
+    if (!el) return;
+    var last = lastOppChat();
+    if (!last || activeSheet === 'sheet-chat') { hideChatPop(); return; }
+    el.innerHTML = '<b>Lawan</b>' + escapeHtml(last.text);
+    el.hidden = false;
+    el.classList.remove('in');
+    void el.offsetWidth;
+    el.classList.add('in');
+    clearTimeout(chatPopTimer);
+    chatPopTimer = setTimeout(hideChatPop, 6000);
+    updateChatBadge();
+  }
+  function updateChatBadge() {
+    var b = $('#chatBadge');
+    if (!b) return;
+    var chat = Array.isArray(online.chat) ? online.chat : [];
+    var unread = 0;
+    for (var i = 0; i < chat.length; i++) {
+      if (chat[i] && chat[i].from !== online.cid && (chat[i].ts || 0) > chatSeen) unread++;
+    }
+    if (unread > 0 && settings.mode === 'online' && activeSheet !== 'sheet-chat') {
+      b.hidden = false;
+      b.textContent = unread > 9 ? '9+' : String(unread);
+    } else {
+      b.hidden = true;
+    }
+  }
+  function markChatSeen() {
+    var chat = Array.isArray(online.chat) ? online.chat : [];
+    for (var i = 0; i < chat.length; i++) {
+      if (chat[i] && (chat[i].ts || 0) > chatSeen) chatSeen = chat[i].ts || 0;
+    }
+    hideChatPop();
+    updateChatBadge();
+  }
   function pushChat() {
     if (settings.mode !== 'online' || !online.token) return;
     var chat = Array.isArray(online.chat) ? online.chat.slice(-60) : [];
@@ -4870,6 +4997,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (online.chat.length > 60) online.chat = online.chat.slice(-60);
     el.value = '';
     renderChat();
+    renderPlayers();
     pushChat();
   }
   function renderChat() {
@@ -4892,8 +5020,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   }
   function openChat() {
     if (settings.mode !== 'online') return;
-    if (document.body.classList.contains('locked')) return;
     renderChat();
+    markChatSeen();
     openSheet('sheet-chat');
     var inp = $('#chatInput');
     if (inp) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 90);
@@ -4924,6 +5052,10 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     online.creating = false;
     online.joining = false;
     online.step = 'choose';
+    chatSeen = 0;
+    lastChatTs = 0;
+    hideChatPop();
+    updateChatBadge();
     if (settings.mode === 'online') settings.mode = 'ai';
     if (!silent) {
       closeSheet();
@@ -5344,7 +5476,6 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   }
 
   function kick() {
-    if (settings.mode === 'online') return;
     if (!engineReady || game.isGameOver()) { renderAll(); return; }
     var gen = token, seq = ++searchSeq;
     var fen = game.fen(), side = game.turn(), ply = game.history().length;
@@ -5361,7 +5492,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       onInfo: function (info) {
         if (gen !== token || seq !== searchSeq) return;
         lastInfo = info;
-        if (settings.mode === 'ai') applyEngineEval(info, side);
+        if (settings.mode !== 'two') applyEngineEval(info, side);
       }
     }).then(function (best) {
       if (gen !== token || seq !== searchSeq) return;
@@ -5375,7 +5506,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       if (ply > 0 && prevMove && prevScan && prevScan.ply === ply - 1 && prevScan.side === prevMove.color) {
         var tag = classifyMove(prevMove, prevScan, newScan);
         moveTags[ply - 1] = tag;
-        aiReact(prevMove, tag);
+        if (settings.mode === 'ai') aiReact(prevMove, tag);
         saveState();
       } else {
         taunt = null;
@@ -5587,6 +5718,10 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var dot = active ? '<span class="tdot' + pulse + '" aria-hidden="true"></span>' : '';
     var say = '';
     if (isEngine) say = '<div class="saySlot">' + (taunt && taunt.side === side ? '<div class="say">' + taunt.text + '</div>' : '') + '</div>';
+    else if (settings.mode === 'online' && side !== online.color) {
+      var oppSay = lastOppChat();
+      say = '<div class="saySlot">' + (oppSay ? '<div class="say">' + escapeHtml(oppSay.text) + '</div>' : '') + '</div>';
+    }
     return '<div class="player ' + slot + (active ? ' active' : '') + (say ? ' talking' : '') + '">' +
       avatar +
       '<div class="who">' +
@@ -5623,13 +5758,14 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   function updateEvalUI() {
     var row = $('#evalRow');
     var evv = $('#evalV');
-    if (settings.mode !== 'ai') { row.style.display = 'none'; if (evv) evv.style.display = 'none'; return; }
+    var show = settings.mode === 'ai' || settings.mode === 'online';
+    if (!show) { row.style.display = 'none'; if (evv) evv.style.display = 'none'; return; }
     row.style.display = '';
     var p = probFromEval(evalView);
     var pct = (p * 100).toFixed(1) + '%';
     $('#evalWhite').style.width = pct;
     var ewv = $('#evalWhiteV'); if (ewv) ewv.style.height = pct;
-    var evv = $('#evalV'); if (evv) evv.style.display = settings.mode === 'ai' ? '' : 'none';
+    if (evv) evv.style.display = '';
     var lab = evalLabel(evalView);
     $('#evalNum').textContent = lab;
     var desc = 'posisi seimbang';
@@ -5742,11 +5878,6 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   function renderCoach() {
     var el = $('#coach');
     if (!el) return;
-    if (settings.mode === 'online') {
-      el.hidden = true;
-      el.innerHTML = '';
-      return;
-    }
     el.hidden = false;
     var ply = game.history().length;
     var tag = coachTag();
@@ -5825,6 +5956,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     });
     var act = $('.actions');
     if (act) act.classList.toggle('is-online', on);
+    updateChatBadge();
   }
 
   function renderAll() {
@@ -5837,6 +5969,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     renderActions();
     renderMovesPanel();
     document.body.classList.toggle('board-flipped', flipped);
+    document.body.classList.toggle('online-mode', settings.mode === 'online');
   }
 
   /* ------------------------------------------------------------ move helpers */
@@ -5916,7 +6049,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (settings.mode === 'online') {
       if (res) online.resultShown = true;
       onlinePush();
-      if (res) setTimeout(function () { if (resultInfo === res) showResult(res); }, 420);
+      if (res) { setTimeout(function () { if (resultInfo === res) showResult(res); }, 420); return; }
+      kick();
       return;
     }
     if (res) {
@@ -6375,8 +6509,12 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var brs = $('#btnResign');
     if (brs) brs.addEventListener('click', function () {
       if (online.resultShown || getResult()) return;
-      if (confirm('Yakin menyerah? Kamu akan kalah.')) resignOnline();
+      openSheet('sheet-resign');
     });
+    var brc = $('#btnResignCancel');
+    if (brc) brc.addEventListener('click', function () { closeSheet(); });
+    var bry = $('#btnResignYes');
+    if (bry) bry.addEventListener('click', function () { closeSheet(); resignOnline(); });
     var bdr = $('#btnDraw');
     if (bdr) bdr.addEventListener('click', offerDraw);
     var bch = $('#btnChat');
@@ -6415,6 +6553,24 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     });
 
     var overlayDownTarget = null;
+    var lastInputBlur = 0;
+    document.addEventListener('focusout', function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) lastInputBlur = Date.now();
+    }, true);
+    function inputBusy() {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return true;
+      return Date.now() - lastInputBlur < 700;
+    }
+    function sheetHasVisibleInput() {
+      if (!activeSheet) return false;
+      var s = document.getElementById(activeSheet);
+      if (!s) return false;
+      var ins = s.querySelectorAll('input,textarea');
+      for (var i = 0; i < ins.length; i++) if (ins[i].offsetParent !== null) return true;
+      return false;
+    }
     overlayEl.addEventListener('pointerdown', function (e) { overlayDownTarget = e.target; }, true);
     overlayEl.addEventListener('click', function (e) {
       var t = e.target;
@@ -6422,7 +6578,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
         var now = (window.performance && performance.now) ? performance.now() : Date.now();
         var downWasSheet = overlayDownTarget && overlayDownTarget !== overlayEl && overlayDownTarget.id !== 'backdrop';
         overlayDownTarget = null;
-        if (downWasSheet) return;
+        if (downWasSheet || inputBusy()) return;
+        if (sheetHasVisibleInput()) return;
         if (now - sheetOpenedAt > 420) {
           if (activeSheet === 'sheet-room') leaveOnline();
           else closeSheet();
@@ -6469,6 +6626,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
 
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && overlayEl.classList.contains('open')) {
+        var a = document.activeElement;
+        if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { try { a.blur(); } catch (err) {} return; }
         e.preventDefault();
         if (activeSheet === 'sheet-room') leaveOnline();
         else closeSheet();
