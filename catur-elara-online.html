@@ -4441,6 +4441,96 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     online.pollTimer = setInterval(pollOnline, 700);
   }
 
+  var fbDb = null, fbUnsub = null, fbSdkPromise = null;
+
+  function loadFbSdk() {
+    if (fbSdkPromise) return fbSdkPromise;
+    fbSdkPromise = new Promise(function (resolve, reject) {
+      function ok() {
+        if (window.firebase && window.firebase.database) resolve(window.firebase);
+        else reject(new Error('sdk missing'));
+      }
+      function add(src, done) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = done || ok;
+        s.onerror = function () { reject(new Error('sdk load')); };
+        document.head.appendChild(s);
+      }
+      if (window.firebase && window.firebase.database) { ok(); return; }
+      add('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', function () {
+        add('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+      });
+    });
+    return fbSdkPromise;
+  }
+
+  function getFbDb() {
+    return loadFbSdk().then(function (fb) {
+      if (!fbDb) {
+        var app = null;
+        try { app = fb.app ? fb.app() : null; } catch (e) { app = null; }
+        if (!app) app = fb.initializeApp({ databaseURL: FB_URL });
+        fbDb = fb.database(app);
+      }
+      return fbDb;
+    });
+  }
+
+  function stopOnlineListener() {
+    if (fbUnsub) { try { fbUnsub(); } catch (e) {} fbUnsub = null; }
+  }
+
+  function startOnlineListener() {
+    stopOnlineListener();
+    getFbDb().then(function (db) {
+      if (!online.token) return;
+      var ref = db.ref('catur-awan/rooms/' + online.token);
+      var cb = function (snap) {
+        if (!online.token) return;
+        handleRemoteRoom(snap && snap.exists() ? snap.val() : null);
+      };
+      ref.on('value', cb, function (err) {
+        console.warn('listener gagal, pakai polling:', err);
+        stopOnlineListener();
+        startOnlinePoll();
+      });
+      fbUnsub = function () { try { ref.off('value'); } catch (e) {} };
+      online.push = true;
+      stopOnlinePoll();
+    }).catch(function (err) {
+      console.warn('push listener gagal, pakai polling:', err);
+      startOnlinePoll();
+    });
+  }
+
+  function startOnlineSync() {
+    startOnlineListener();
+  }
+
+  function handleRemoteRoom(room) {
+    if (!room) {
+      toast('Room ditutup.');
+      leaveOnline(true);
+      closeSheet();
+      renderAll();
+      return;
+    }
+    online.room = room;
+    if (activeSheet === 'sheet-room') {
+      if (room.white && room.black) beginOnlineGame(room);
+      return;
+    }
+    if (settings.mode !== 'online') return;
+    var remote = Array.isArray(room.moves) ? room.moves : [];
+    var local = movesOf(game);
+    if (remote.length > local.length && !sameMoves(remote, local)) {
+      applyRemoteRoom(room);
+    }
+    renderStatus();
+    checkOnlineResult();
+  }
+
   function createOnlineRoom(side) {
     if (online.creating) return;
     online.creating = true;
@@ -4459,7 +4549,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       online.resultShown = false;
       renderRoomSheet(room, token);
       openSheet('sheet-room');
-      startOnlinePoll();
+      startOnlineSync();
     }).catch(function () {
       online.creating = false;
       toast('Gagal membuat room. Cek koneksi internet.');
@@ -4530,7 +4620,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     closeSheet();
     renderAll();
     sfx('start');
-    startOnlinePoll();
+    startOnlineSync();
     checkOnlineResult();
   }
 
@@ -4558,26 +4648,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     fbCall('GET', tok).then(function (room) {
       online.fetching = false;
       if (online.token !== tok) return;
-      if (!room) {
-        toast('Room ditutup.');
-        leaveOnline(true);
-        closeSheet();
-        renderAll();
-        return;
-      }
-      online.room = room;
-      if (activeSheet === 'sheet-room') {
-        if (room.white && room.black) beginOnlineGame(room);
-        return;
-      }
-      if (settings.mode !== 'online') return;
-      var remote = Array.isArray(room.moves) ? room.moves : [];
-      var local = movesOf(game);
-      if (remote.length > local.length && !sameMoves(remote, local)) {
-        applyRemoteRoom(room);
-      }
-      renderStatus();
-      checkOnlineResult();
+      handleRemoteRoom(room);
     }).catch(function () {
       online.fetching = false;
     });
@@ -4605,6 +4676,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var room = online.room;
     var hostWaiting = tok && room && room.host === online.cid && !(room.white && room.black);
     stopOnlinePoll();
+    stopOnlineListener();
+    online.push = false;
     if (hostWaiting) {
       try { fetch(fbUrl(tok), { method: 'DELETE' }).catch(function () {}); } catch (e) {}
     }
