@@ -313,8 +313,23 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--spinner-track);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
 
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.actions.is-online{grid-template-columns:repeat(2,1fr)}
-.actions.is-online #btnUndo,.actions.is-online #btnHint,.actions.is-online #btnMoves{display:none}
+.actions.is-online{grid-template-columns:repeat(3,1fr)}
+.actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
+.online-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.online-actions .act{min-height:44px}
+
+/* chat + draw sheets */
+.chat-list{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto;padding:2px;margin:0 0 12px}
+.chat-list:empty{padding:26px 0}
+.chat-item{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word}
+.chat-item .ct{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.chat-item.me{align-self:flex-end;background:var(--accent-soft);border:1px solid var(--accent-border);border-bottom-right-radius:4px}
+.chat-item.opp{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chat-empty{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+.chat-row{display:flex;gap:8px}
+.chat-input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:14.5px;color:var(--ink)}
+.chat-input:focus{outline:none;border-color:var(--accent-border);box-shadow:0 0 0 3px var(--accent-ring)}
+.chat-send{flex:0 0 auto;height:46px;padding:0 16px;font-size:13.5px;border-radius:12px}
 .act{
   appearance:none;border:1px solid var(--line);background:var(--surface);
   border-radius:14px;min-height:48px;padding:0 4px;color:var(--ink);
@@ -563,13 +578,13 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
     padding:16px 20px;gap:12px;
     display:grid;
     grid-template-columns:minmax(0,1fr) 420px;
-    grid-template-rows:auto auto minmax(120px,1fr) auto auto auto auto;
+    grid-template-rows:auto auto minmax(120px,1fr) auto auto auto auto auto;
   }
   .top{grid-area:1/2}
   .stage{display:contents}
   .card{display:contents}
   .board-cell{
-    grid-area:1/1/8/2;display:flex;align-items:center;justify-content:center;gap:12px;
+    grid-area:1/1/9/2;display:flex;align-items:center;justify-content:center;gap:12px;
     align-self:center;min-width:0;min-height:0;
   }
   .board-cell .board-wrap{flex:none;width:calc(100% - 36px);max-width:calc(100vh - 84px);aspect-ratio:1/1}
@@ -595,6 +610,11 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   .moves-panel .moves{height:100%;overflow:auto;padding:12px 14px}
   .moves-panel .moves .empty-note{padding:22px 10px}
   .actions{grid-area:7/2;grid-template-columns:repeat(3,1fr);gap:12px}
+  .actions.is-online{grid-template-columns:repeat(3,1fr)}
+  .actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
+  #actionsOnline{grid-area:8/2}
+  .online-actions{grid-template-columns:repeat(4,1fr)}
+  .online-actions .act{min-height:44px}
   .actions.is-online{grid-template-columns:repeat(2,1fr)}
   #btnMoves{display:none}
   #oppBar .player,#meBar .player{align-items:flex-start}
@@ -653,6 +673,13 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
       <button class="act" id="btnFlip" type="button" aria-label="Balik arah papan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 4 7l3 3"/><path d="M4 7h11a5 5 0 0 1 5 5"/><path d="m17 20 3-3-3-3"/><path d="M20 17H9a5 5 0 0 1-5-5"/></svg><span>Balik</span></button>
       <button class="act" id="btnMoves" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span>Langkah</span></button>
       <button class="act" id="btnLeave" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
+    </div>
+
+    <div class="actions online-actions" id="actionsOnline" hidden role="group" aria-label="Aksi online">
+      <button class="act" id="btnResign" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4 1 4 1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Serah</span></button>
+      <button class="act" id="btnDraw" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h5a2 2 0 0 1 2 2 2 2 0 0 0 2 2h5"/><path d="M5 8c0 2.5 1 4 3 4.5"/><path d="M20 8c0 2.5-1 4-3 4.5"/></svg><span>Seri</span></button>
+      <button class="act" id="btnChat" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
+      <button class="act" id="btnLeave2" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
     </div>
 
     <div class="moves-panel" id="movesPanel" aria-label="Daftar langkah">
@@ -785,6 +812,29 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
     </div>
     <p class="promo-sub">Pilih bidak pengganti untuk pion yang mencapai baris terakhir.</p>
     <div class="promo-row" id="promoRow"></div>
+  </section>
+
+  <section class="sheet slim" id="sheet-chat" role="dialog" aria-modal="true" aria-labelledby="t-chat">
+    <div class="sheet-head">
+      <h2 id="t-chat">Chat</h2>
+      <button class="x" type="button" data-close aria-label="Tutup"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="chat-list" id="chatList" aria-live="polite"></div>
+    <div class="chat-row">
+      <input type="text" id="chatInput" class="chat-input" maxlength="120" placeholder="Kirim pesan ke lawan\u2026" autocomplete="off" aria-label="Pesan chat">
+      <button type="button" class="btn primary chat-send" id="btnChatSend">Kirim</button>
+    </div>
+  </section>
+
+  <section class="sheet slim" id="sheet-draw" role="dialog" aria-modal="true" aria-labelledby="t-draw">
+    <div class="result">
+      <h2 id="t-draw">Lawan minta seri</h2>
+      <p id="drawSub">Lawan ingin menutup permainan dengan hasil seri. Terima atau tolak?</p>
+      <div class="row" style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" class="btn primary block" id="btnDrawAccept">Terima Seri</button>
+        <button type="button" class="btn ghost block" id="btnDrawReject">Tolak</button>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -4189,6 +4239,11 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   var LEVEL_ORDER = ['pemula', 'santai', 'mahir', 'master'];
   var PIECE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
   var PIECE_NAME = { k: 'Raja', q: 'Ratu', r: 'Benteng', b: 'Gajah', n: 'Kuda', p: 'Pion' };
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
   var PROMO_ORDER = [['q', 'Ratu'], ['r', 'Benteng'], ['b', 'Gajah'], ['n', 'Kuda']];
   var EVAL_DEPTH = 12;
   var TRASH_URL = 'https://elara.gilangaputra9g.workers.dev/groq_catur/openai/v1/chat/completions';
@@ -4553,6 +4608,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       return;
     }
     online.room = room;
+    online.chat = Array.isArray(room.chat) ? room.chat : (Array.isArray(online.chat) ? online.chat : []);
     if (activeSheet === 'sheet-room') {
       if (room.white && room.black) beginOnlineGame(room);
       return;
@@ -4563,6 +4619,16 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (remote.length > local.length && !sameMoves(remote, local)) {
       applyRemoteRoom(room);
     }
+    var rr = room.result;
+    if (rr && rr.type && settings.mode === 'online') {
+      if (!online.resultShown) {
+        online.resultShown = true;
+        resultInfo = onlineRoomResult(rr);
+        setTimeout(function () { if (settings.mode === 'online' && activeSheet !== 'sheet-result') showResult(resultInfo); }, 150);
+      }
+    }
+    if (Array.isArray(online.chat)) renderChat();
+    handleDrawOffer(room);
     renderStatus();
     checkOnlineResult();
   }
@@ -4712,10 +4778,131 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   function checkOnlineResult() {
     if (settings.mode !== 'online' || online.resultShown) return;
     var res = getResult();
-    if (!res) return;
+    if (res) {
+      online.resultShown = true;
+      resultInfo = res;
+      setTimeout(function () { if (settings.mode === 'online' && resultInfo === res) showResult(res); }, 420);
+      return;
+    }
+    var rr = online.room && online.room.result;
+    if (rr && rr.type) {
+      var res2 = onlineRoomResult(rr);
+      if (res2) {
+        online.resultShown = true;
+        resultInfo = res2;
+        setTimeout(function () { if (settings.mode === 'online' && resultInfo === res2) showResult(res2); }, 200);
+      }
+    }
+  }
+
+  function onlineRoomResult(rr) {
+    var full = Math.max(1, Math.ceil(game.history().length / 2));
+    if (rr.type === 'seri' || rr.winner === null || (rr.winner === undefined && rr.reason === 'seri')) {
+      return {
+        kind: 'draw', iconColor: null, status: 'Seri', title: 'Seri',
+        sub: 'Permainan berakhir seri atas kesepakatan. Room ' + (online.token || '') + '.'
+      };
+    }
+    if (rr.winner === 'w' || rr.winner === 'b') {
+      var win = rr.winner === online.color;
+      var reasonTxt = rr.reason === 'serah' ? 'Lawan menyerah.' : 'Permainan berakhir.';
+      return {
+        kind: win ? 'win' : 'lose', iconColor: rr.winner,
+        status: (rr.reason === 'serah' ? 'Lawan menyerah' : 'Room berakhir') + ' · ' + (win ? 'Kamu menang' : 'Lawan menang'),
+        title: win ? 'Kamu menang!' : 'Kamu kalah',
+        sub: reasonTxt + ' Room ' + (online.token || '') + '.'
+      };
+    }
+    return null;
+  }
+
+  function resignOnline() {
+    if (settings.mode !== 'online' || !online.token) return;
+    if (online.resultShown || getResult()) return;
+    var oppColor = online.color === 'w' ? 'b' : 'w';
+    var res = { type: 'resign', winner: oppColor, reason: 'serah', ts: Date.now() };
     online.resultShown = true;
-    resultInfo = res;
-    setTimeout(function () { if (settings.mode === 'online' && resultInfo === res) showResult(res); }, 420);
+    resultInfo = onlineRoomResult(res);
+    fbCall('PATCH', online.token, { result: res }).then(function () {
+      setTimeout(function () { if (settings.mode === 'online') showResult(resultInfo); }, 300);
+    });
+  }
+
+  function offerDraw() {
+    if (settings.mode !== 'online' || !online.token) return;
+    if (online.resultShown || getResult()) return;
+    fbCall('PATCH', online.token, { drawOffer: { from: online.cid, ts: Date.now() } });
+    toast('Menawarkan seri ke lawan\u2026');
+  }
+
+  function acceptDraw() {
+    if (settings.mode !== 'online' || !online.token) return;
+    closeSheet();
+    var res = { type: 'draw', reason: 'seri', ts: Date.now() };
+    online.resultShown = true;
+    resultInfo = onlineRoomResult(res);
+    fbCall('PATCH', online.token, { result: res, drawOffer: null }).then(function () {
+      setTimeout(function () { if (settings.mode === 'online') showResult(resultInfo); }, 300);
+    });
+  }
+
+  function rejectDraw() {
+    if (settings.mode !== 'online' || !online.token) return;
+    closeSheet();
+    fbCall('PATCH', online.token, { drawOffer: null });
+    toast('Penawaran seri ditolak.');
+  }
+
+  function handleDrawOffer(room) {
+    var d = room && room.drawOffer;
+    if (d && d.from && d.from !== online.cid && activeSheet !== 'sheet-draw' && !online.resultShown) {
+      openSheet('sheet-draw');
+    }
+  }
+
+  /* chat */
+  var chatDirty = false;
+  function pushChat() {
+    if (settings.mode !== 'online' || !online.token) return;
+    var chat = Array.isArray(online.chat) ? online.chat.slice(-60) : [];
+    fbCall('PATCH', online.token, { chat: chat });
+  }
+  function sendChat() {
+    var el = $('#chatInput');
+    var txt = (el && el.value || '').trim();
+    if (!txt || settings.mode !== 'online' || !online.token) return;
+    if (!Array.isArray(online.chat)) online.chat = [];
+    online.chat.push({ from: online.cid, text: txt, ts: Date.now() });
+    if (online.chat.length > 60) online.chat = online.chat.slice(-60);
+    el.value = '';
+    renderChat();
+    pushChat();
+  }
+  function renderChat() {
+    var list = $('#chatList');
+    if (!list) return;
+    var chat = Array.isArray(online.chat) ? online.chat : [];
+    if (!chat.length) {
+      list.innerHTML = '<div class="chat-empty">Belum ada pesan. Sapa lawanmu.</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < chat.length; i++) {
+      var m = chat[i];
+      var mine = m.from === online.cid;
+      var label = mine ? 'Kamu' : 'Lawan';
+      html += '<div class="chat-item ' + (mine ? 'me' : 'opp') + '"><span class="ct">' + label + '</span>' + escapeHtml(m.text || '') + '</div>';
+    }
+    list.innerHTML = html;
+    list.scrollTop = list.scrollHeight;
+  }
+  function openChat() {
+    if (settings.mode !== 'online') return;
+    if (document.body.classList.contains('locked')) return;
+    renderChat();
+    openSheet('sheet-chat');
+    var inp = $('#chatInput');
+    if (inp) setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 90);
   }
 
   function leaveOnline(silent) {
@@ -4726,6 +4913,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     stopOnlineListener();
     stopOnlineBeat();
     online.push = false;
+    online.chat = [];
     if (tok && online.cid) {
       var clearPatch = { ['alive/' + online.cid]: 1 };
       if (hostWaiting) {
@@ -4754,14 +4942,19 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var body = $('#roomBody');
     if (!body) return;
     var tok = tokenStr || online.token || '';
-    body.innerHTML =
-      '<p class="room-sub">Bagikan token ini ke temanmu:</p>' +
-      '<div class="room-token" id="roomToken">' + tok + '</div>' +
-      '<div class="row" style="display:flex;gap:8px">' +
+    var bothIn = !!(room && room.white && room.black);
+    var rows = '';
+    if (!bothIn) {
+      rows = '<div class="row" style="display:flex;gap:8px">' +
         '<button type="button" class="btn primary block" id="btnCopyToken">Salin Token</button>' +
         '<button type="button" class="btn ghost block" id="btnRoomCancel">Batalkan</button>' +
       '</div>' +
-      '<p class="room-wait"><span class="spinner" aria-hidden="true"></span> Menunggu lawan bergabung\u2026</p>' +
+      '<p class="room-wait"><span class="spinner" aria-hidden="true"></span> Menunggu lawan bergabung\u2026</p>';
+    }
+    body.innerHTML =
+      '<p class="room-sub">Bagikan token ini ke temanmu:</p>' +
+      '<div class="room-token" id="roomToken">' + tok + '</div>' +
+      rows +
       '<p class="room-hint">Kamu bermain sebagai <b>' + sideName(online.color) + '</b>. Temanmu tinggal pilih mode Online lalu masukkan token ini.</p>';
   }
 
@@ -5324,6 +5517,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   }
 
   function showResult(res) {
+    if (activeSheet === 'sheet-result' && resultInfo === res) return;
+    resultInfo = res;
     var ico = $('#resIco');
     ico.className = 'res-ico' + (res.kind === 'draw' ? ' draw' : res.kind === 'lose' ? ' lose' : '');
     if (res.kind === 'draw') {
@@ -5630,10 +5825,13 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     hb.classList.toggle('on', hintLoading || !!hint);
     $('#btnFlip').disabled = false;
     $('#btnMoves').disabled = false;
-    var bl = $('#btnLeave');
-    if (bl) bl.hidden = settings.mode !== 'online';
+    var on = settings.mode === 'online';
+    var oldLeave = $('#btnLeave');
+    if (oldLeave) oldLeave.hidden = !on;
+    var oa = $('#actionsOnline');
+    if (oa) oa.hidden = !on;
     var act = $('.actions');
-    if (act) act.classList.toggle('is-online', settings.mode === 'online');
+    if (act) act.classList.toggle('is-online', on);
   }
 
   function renderAll() {
@@ -5815,7 +6013,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     sheetOpenedAt = (window.performance && performance.now) ? performance.now() : Date.now();
     overlayEl.classList.add('open');
     overlayEl.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('locked');
+    if (id !== 'sheet-result') document.body.classList.add('locked');
     setTimeout(function () {
       if (activeSheet !== id) return;
       var f = target.querySelector('[data-autofocus]') || target.querySelector('.x') || target.querySelector('button');
@@ -6181,6 +6379,25 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     $('#btnMoves').addEventListener('click', openMovesSheet);
     var blv = $('#btnLeave');
     if (blv) blv.addEventListener('click', function () { leaveOnline(false); });
+    var blv2 = $('#btnLeave2');
+    if (blv2) blv2.addEventListener('click', function () { leaveOnline(false); });
+    var brs = $('#btnResign');
+    if (brs) brs.addEventListener('click', function () {
+      if (online.resultShown || getResult()) return;
+      if (confirm('Yakin menyerah? Kamu akan kalah.')) resignOnline();
+    });
+    var bdr = $('#btnDraw');
+    if (bdr) bdr.addEventListener('click', offerDraw);
+    var bch = $('#btnChat');
+    if (bch) bch.addEventListener('click', openChat);
+    var bcs = $('#btnChatSend');
+    if (bcs) bcs.addEventListener('click', sendChat);
+    var ci = $('#chatInput');
+    if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter' && ci.value.trim()) { e.preventDefault(); sendChat(); } });
+    var ba = $('#btnDrawAccept');
+    if (ba) ba.addEventListener('click', acceptDraw);
+    var brj = $('#btnDrawReject');
+    if (brj) brj.addEventListener('click', rejectDraw);
     var bsc = $('#btnStartupContinue');
     if (bsc) bsc.addEventListener('click', function () {
       closeSheet();
@@ -6218,6 +6435,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       }
       if (t.closest && t.closest('[data-close]')) {
         if (activeSheet === 'sheet-room') { leaveOnline(); return; }
+        if (activeSheet === 'sheet-draw' && online.room && online.room.drawOffer && online.room.drawOffer.from !== online.cid) { rejectDraw(); return; }
         closeSheet(); return;
       }
       if (t.closest && t.closest('#btnPickCreate')) { online.step = 'create'; syncNewSheet(); return; }
