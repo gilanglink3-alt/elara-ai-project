@@ -313,10 +313,10 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--spinner-track);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
 
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.actions.is-online{grid-template-columns:repeat(3,1fr)}
+.actions.is-online{grid-template-columns:repeat(6,1fr);gap:6px}
 .actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
-.online-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.online-actions .act{min-height:44px}
+.actions.is-online .act{flex-direction:column;gap:3px;min-height:56px;padding:0 2px;font-size:10.5px;letter-spacing:0}
+.actions.is-online .act .i{width:18px;height:18px}
 
 /* chat + draw sheets */
 .chat-list{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto;padding:2px;margin:0 0 12px}
@@ -609,13 +609,11 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   }
   .moves-panel .moves{height:100%;overflow:auto;padding:12px 14px}
   .moves-panel .moves .empty-note{padding:22px 10px}
-  .actions{grid-area:7/2;grid-template-columns:repeat(3,1fr);gap:12px}
-  .actions.is-online{grid-template-columns:repeat(3,1fr)}
+  .actions{grid-area:7/2;gap:12px}
+  .actions:not(.is-online){grid-template-columns:repeat(3,1fr)}
+  .actions.is-online{grid-template-columns:repeat(5,1fr);gap:8px}
   .actions.is-online #btnUndo,.actions.is-online #btnHint{display:none}
-  #actionsOnline{grid-area:8/2}
-  .online-actions{grid-template-columns:repeat(4,1fr)}
-  .online-actions .act{min-height:44px}
-  .actions.is-online{grid-template-columns:repeat(2,1fr)}
+  .actions.is-online .act{flex-direction:column;gap:4px;min-height:60px;font-size:11px}
   #btnMoves{display:none}
   #oppBar .player,#meBar .player{align-items:flex-start}
   .overlay{align-items:center;padding:24px}
@@ -672,14 +670,10 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
       <button class="act" id="btnHint" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 18h5.6M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.8 10.7c.7.6 1.1 1.4 1.2 2.3h5.2c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3Z"/></svg><span>Petunjuk</span></button>
       <button class="act" id="btnFlip" type="button" aria-label="Balik arah papan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 4 7l3 3"/><path d="M4 7h11a5 5 0 0 1 5 5"/><path d="m17 20 3-3-3-3"/><path d="M20 17H9a5 5 0 0 1-5-5"/></svg><span>Balik</span></button>
       <button class="act" id="btnMoves" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span>Langkah</span></button>
+      <button class="act" id="btnResign" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4 1 4 1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Serah</span></button>
+      <button class="act" id="btnDraw" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h5a2 2 0 0 1 2 2 2 2 0 0 0 2 2h5"/><path d="M5 8c0 2.5 1 4 3 4.5"/><path d="M20 8c0 2.5-1 4-3 4.5"/></svg><span>Seri</span></button>
+      <button class="act" id="btnChat" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
       <button class="act" id="btnLeave" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
-    </div>
-
-    <div class="actions online-actions" id="actionsOnline" hidden role="group" aria-label="Aksi online">
-      <button class="act" id="btnResign" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4 1 4 1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Serah</span></button>
-      <button class="act" id="btnDraw" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M5 8h5a2 2 0 0 1 2 2 2 2 0 0 0 2 2h5"/><path d="M5 8c0 2.5 1 4 3 4.5"/><path d="M20 8c0 2.5-1 4-3 4.5"/></svg><span>Seri</span></button>
-      <button class="act" id="btnChat" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg><span>Chat</span></button>
-      <button class="act" id="btnLeave2" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
     </div>
 
     <div class="moves-panel" id="movesPanel" aria-label="Daftar langkah">
@@ -5826,10 +5820,9 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     $('#btnFlip').disabled = false;
     $('#btnMoves').disabled = false;
     var on = settings.mode === 'online';
-    var oldLeave = $('#btnLeave');
-    if (oldLeave) oldLeave.hidden = !on;
-    var oa = $('#actionsOnline');
-    if (oa) oa.hidden = !on;
+    ['#btnLeave', '#btnResign', '#btnDraw', '#btnChat'].forEach(function (id) {
+      var b = $(id); if (b) b.hidden = !on;
+    });
     var act = $('.actions');
     if (act) act.classList.toggle('is-online', on);
   }
@@ -6379,8 +6372,6 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     $('#btnMoves').addEventListener('click', openMovesSheet);
     var blv = $('#btnLeave');
     if (blv) blv.addEventListener('click', function () { leaveOnline(false); });
-    var blv2 = $('#btnLeave2');
-    if (blv2) blv2.addEventListener('click', function () { leaveOnline(false); });
     var brs = $('#btnResign');
     if (brs) brs.addEventListener('click', function () {
       if (online.resultShown || getResult()) return;
@@ -6423,16 +6414,22 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       if (e.key === 'Enter') { e.preventDefault(); joinOnlineRoom(jt.value); }
     });
 
+    var overlayDownTarget = null;
+    overlayEl.addEventListener('pointerdown', function (e) { overlayDownTarget = e.target; }, true);
     overlayEl.addEventListener('click', function (e) {
       var t = e.target;
       if (t === overlayEl || t.id === 'backdrop') {
         var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        var downWasSheet = overlayDownTarget && overlayDownTarget !== overlayEl && overlayDownTarget.id !== 'backdrop';
+        overlayDownTarget = null;
+        if (downWasSheet) return;
         if (now - sheetOpenedAt > 420) {
           if (activeSheet === 'sheet-room') leaveOnline();
           else closeSheet();
         }
         return;
       }
+      overlayDownTarget = null;
       if (t.closest && t.closest('[data-close]')) {
         if (activeSheet === 'sheet-room') { leaveOnline(); return; }
         if (activeSheet === 'sheet-draw' && online.room && online.room.drawOffer && online.room.drawOffer.from !== online.cid) { rejectDraw(); return; }
