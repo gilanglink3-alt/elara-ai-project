@@ -313,6 +313,8 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--spinner-track);border-top-color:var(--accent);animation:spin .8s linear infinite;flex:none}
 
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.actions.is-online{grid-template-columns:repeat(2,1fr)}
+.actions.is-online #btnUndo,.actions.is-online #btnHint,.actions.is-online #btnMoves{display:none}
 .act{
   appearance:none;border:1px solid var(--line);background:var(--surface);
   border-radius:14px;min-height:48px;padding:0 4px;color:var(--ink);
@@ -593,6 +595,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   .moves-panel .moves{height:100%;overflow:auto;padding:12px 14px}
   .moves-panel .moves .empty-note{padding:22px 10px}
   .actions{grid-area:7/2;grid-template-columns:repeat(3,1fr);gap:12px}
+  .actions.is-online{grid-template-columns:repeat(2,1fr)}
   #btnMoves{display:none}
   #oppBar .player,#meBar .player{align-items:flex-start}
   .overlay{align-items:center;padding:24px}
@@ -649,6 +652,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
       <button class="act" id="btnHint" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 18h5.6M10.2 21h3.6"/><path d="M12 3a6 6 0 0 0-3.8 10.7c.7.6 1.1 1.4 1.2 2.3h5.2c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3Z"/></svg><span>Petunjuk</span></button>
       <button class="act" id="btnFlip" type="button" aria-label="Balik arah papan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 4 7l3 3"/><path d="M4 7h11a5 5 0 0 1 5 5"/><path d="m17 20 3-3-3-3"/><path d="M20 17H9a5 5 0 0 1-5-5"/></svg><span>Balik</span></button>
       <button class="act" id="btnMoves" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span>Langkah</span></button>
+      <button class="act" id="btnLeave" type="button" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span>Keluar</span></button>
     </div>
 
     <div class="moves-panel" id="movesPanel" aria-label="Daftar langkah">
@@ -4282,7 +4286,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   var drag = null;
   var resultInfo = null;
   var draft = null;
-  var online = { token: null, cid: null, color: null, room: null, pollTimer: 0, fetching: false, resultShown: false, creating: false, joining: false, step: 'choose' };
+  var online = { token: null, cid: null, color: null, room: null, pollTimer: 0, fetching: false, resultShown: false, creating: false, joining: false, beatTimer: 0, step: 'choose' };
   var activeSheet = null;
   var sheetOpenedAt = 0;
   var sheetTimer = 0;
@@ -4508,6 +4512,38 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     startOnlineListener();
   }
 
+  var BEAT_MS = 15000, STALE_MS = 45000;
+
+  function writeAlive() {
+    if (settings.mode !== 'online' || !online.token || !online.cid) return;
+    fbCall('PATCH', online.token, { ['alive/' + online.cid]: Date.now() });
+  }
+
+  function startOnlineBeat() {
+    stopOnlineBeat();
+    writeAlive();
+    online.beatTimer = setInterval(writeAlive, BEAT_MS);
+  }
+
+  function stopOnlineBeat() {
+    if (online.beatTimer) { clearInterval(online.beatTimer); online.beatTimer = 0; }
+  }
+
+  function oppPresence() {
+    if (settings.mode !== 'online' || !online.room || !online.cid) return null;
+    var mySeat = online.color === 'w' ? 'white' : 'black';
+    var oppSeat = online.color === 'w' ? 'black' : 'white';
+    var oppCid = online.room[oppSeat];
+    if (!oppCid || oppCid === online.cid) return null;
+    var seen = online.room.alive && online.room.alive[oppCid];
+    return { cid: oppCid, seen: seen || 0 };
+  }
+
+  function oppStale() {
+    var o = oppPresence();
+    return !!o && o.seen > 0 && Date.now() - o.seen > STALE_MS;
+  }
+
   function handleRemoteRoom(room) {
     if (!room) {
       toast('Room ditutup.');
@@ -4537,8 +4573,9 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var cid = getCid();
     var color = side === 'b' ? 'b' : (side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : 'w');
     var token = genToken();
-    var room = { host: cid, moves: [], createdAt: Date.now(), updatedAt: Date.now() };
+    var room = { host: cid, moves: [], createdAt: Date.now(), updatedAt: Date.now(), alive: {} };
     room[color === 'w' ? 'white' : 'black'] = cid;
+    room.alive[cid] = Date.now();
     toast('Membuat room\u2026');
     fbCall('PUT', token, room).then(function () {
       online.creating = false;
@@ -4550,6 +4587,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       renderRoomSheet(room, token);
       openSheet('sheet-room');
       startOnlineSync();
+      startOnlineBeat();
     }).catch(function () {
       online.creating = false;
       toast('Gagal membuat room. Cek koneksi internet.');
@@ -4577,16 +4615,24 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       }
       var seat = !room.white ? 'white' : (!room.black ? 'black' : null);
       if (!seat) { online.joining = false; toast('Room sudah penuh.'); return; }
+      var oppSeat = seat === 'white' ? 'black' : 'white';
+      var oppCid = room[oppSeat];
+      var oppSeen = oppCid && room.alive && room.alive[oppCid];
+      var oppGone = !oppCid || !oppSeen || Date.now() - oppSeen > STALE_MS;
+      var useSeat = oppGone ? oppSeat : seat;
       var patch = {};
-      patch[seat] = cid;
+      patch[useSeat] = cid;
+      patch['alive/' + cid] = Date.now();
+      if (oppGone && oppCid) patch['alive/' + oppCid] = null;
       return fbCall('PATCH', token, patch).then(function () {
         online.joining = false;
-        room[seat] = cid;
+        room[useSeat] = cid;
         online.token = token;
         online.cid = cid;
-        online.color = seat === 'white' ? 'w' : 'b';
+        online.color = useSeat === 'white' ? 'w' : 'b';
         online.room = room;
         online.resultShown = false;
+        if (oppGone && oppCid) toast('Lawan tidak lagi di room. Kursinya kamu ambil.');
         beginOnlineGame(room);
       });
     }).catch(function () {
@@ -4621,6 +4667,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     renderAll();
     sfx('start');
     startOnlineSync();
+    startOnlineBeat();
     checkOnlineResult();
   }
 
@@ -4677,9 +4724,15 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var hostWaiting = tok && room && room.host === online.cid && !(room.white && room.black);
     stopOnlinePoll();
     stopOnlineListener();
+    stopOnlineBeat();
     online.push = false;
-    if (hostWaiting) {
-      try { fetch(fbUrl(tok), { method: 'DELETE' }).catch(function () {}); } catch (e) {}
+    if (tok && online.cid) {
+      var clearPatch = { ['alive/' + online.cid]: 1 };
+      if (hostWaiting) {
+        fbCall('DELETE', tok).then(function () {});
+      } else {
+        fbCall('PATCH', tok, clearPatch).catch(function () {});
+      }
     }
     online.token = null;
     online.color = null;
@@ -5543,7 +5596,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     }
     if (settings.mode === 'online') {
       var myTurn = online.color === side;
-      el.innerHTML = '<span class="chip ' + side + '" aria-hidden="true"></span><span>' + (myTurn ? 'Giliranmu' : 'Giliran lawan') + ' \u00b7 ' + sideName(side) + check + '</span>';
+      var stale = !online.resultShown && oppStale() ? ' <span class="warn">Lawan terputus</span>' : '';
+      el.innerHTML = '<span class="chip ' + side + '" aria-hidden="true"></span><span>' + (myTurn ? 'Giliranmu' : 'Giliran lawan') + ' \u00b7 ' + sideName(side) + check + stale + '</span>';
       return;
     }
     if (settings.playerColor === side) {
@@ -5576,6 +5630,10 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     hb.classList.toggle('on', hintLoading || !!hint);
     $('#btnFlip').disabled = false;
     $('#btnMoves').disabled = false;
+    var bl = $('#btnLeave');
+    if (bl) bl.hidden = settings.mode !== 'online';
+    var act = $('.actions');
+    if (act) act.classList.toggle('is-online', settings.mode === 'online');
   }
 
   function renderAll() {
@@ -6121,6 +6179,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     $('#btnHint').addEventListener('click', requestHint);
     $('#btnFlip').addEventListener('click', flipBoard);
     $('#btnMoves').addEventListener('click', openMovesSheet);
+    var blv = $('#btnLeave');
+    if (blv) blv.addEventListener('click', function () { leaveOnline(false); });
     var bsc = $('#btnStartupContinue');
     if (bsc) bsc.addEventListener('click', function () {
       closeSheet();
