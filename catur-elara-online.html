@@ -65,6 +65,8 @@
   --font-display:var(--font-serif);
   --font-ui:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
 :root[data-theme="dark"]{
@@ -154,7 +156,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   max-width:520px;
   min-height:100dvh;
   margin:0 auto;
-  padding:max(14px,env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  padding:max(14px,var(--safe-top)) 14px calc(16px + var(--safe-bottom));
   display:flex;
   flex-direction:column;
   gap:11px;
@@ -372,7 +374,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 /* ---------- overlay & sheets ---------- */
 .overlay{
   position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
-  padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  padding:12px;padding-bottom:calc(12px + var(--safe-bottom));
   visibility:hidden;pointer-events:none;transition:visibility 0s linear .26s;
 }
 .overlay.open{visibility:visible;pointer-events:auto;transition-delay:0s}
@@ -382,7 +384,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   position:relative;display:none;width:100%;max-width:480px;max-height:calc(100dvh - 24px);
   overflow:auto;overscroll-behavior:contain;background:var(--surface);border-radius:24px;
   border:1px solid var(--line);
-  padding:18px 18px calc(18px + env(safe-area-inset-bottom) * .4);
+  padding:18px 18px calc(18px + var(--safe-bottom) * .4);
   box-shadow:var(--shadow-sheet);
   color:var(--ink);
 }
@@ -500,7 +502,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 
 /* toast */
 .toast{
-  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:90;
+  position:fixed;left:50%;bottom:calc(22px + var(--safe-bottom));z-index:90;
   transform:translate(-50%,12px);opacity:0;pointer-events:none;
   width:max-content;background:var(--toast-bg);color:var(--toast-ink);font-size:12.5px;font-weight:500;line-height:1.4;
   padding:10px 16px;border-radius:999px;text-align:center;max-width:86vw;
