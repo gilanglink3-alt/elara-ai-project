@@ -502,17 +502,44 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   transition:opacity .2s ease,transform .22s var(--ease);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.chat-pop{
-  position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));z-index:88;
-  transform:translate(-50%,10px);opacity:0;pointer-events:none;
-  max-width:min(84vw,380px);background:var(--surface);color:var(--ink);
-  border:1px solid var(--accent-border);border-radius:14px;
-  padding:9px 13px;font-size:12.5px;line-height:1.4;font-weight:500;
-  box-shadow:0 16px 34px -18px rgba(8,12,6,.55);
-  transition:opacity .2s ease,transform .24s var(--ease);
+
+/* boot splash */
+.boot{
+  position:fixed;inset:0;z-index:210;display:grid;place-items:center;
+  background:var(--bg);color:var(--ink);
+  transition:opacity .28s ease;
 }
-.chat-pop b{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
-.chat-pop.in{opacity:1;transform:translate(-50%,0)}
+.boot.done{opacity:0;pointer-events:none}
+.boot-in{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center}
+.boot-mark{width:64px;height:64px;color:var(--accent);animation:bootFloat 1.8s ease-in-out infinite}
+.boot-mark svg{display:block;width:100%;height:100%;fill:currentColor}
+.boot-in strong{font-family:var(--font-serif);font-weight:400;font-size:21px;letter-spacing:-.01em}
+.boot-track{display:block;width:132px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;position:relative;margin-top:2px}
+.boot-track i{position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:inherit;background:var(--accent);animation:bootSlide 1.15s ease-in-out infinite}
+@keyframes bootSlide{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+@keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* profile */
+.prof-sub{margin:-4px 0 14px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.prof-name{width:100%;text-align:left;letter-spacing:0;font-size:15px;font-weight:600;padding:0 14px;text-transform:none}
+.prof-name::placeholder{color:var(--muted);opacity:.6;letter-spacing:0;font-weight:500;text-transform:none}
+.prof-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.prof-av{
+  appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;
+  padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  cursor:pointer;color:var(--muted);font-size:10.5px;font-weight:600;
+  transition:border-color .16s,background .16s,box-shadow .16s,transform .12s;
+}
+.prof-av:active{transform:scale(.96)}
+.prof-av:hover{border-color:var(--line-strong)}
+.prof-av .avatar{width:38px;height:38px;border-radius:12px}
+.prof-av .avatar.king svg{width:29px;height:29px}
+.prof-av .avatar .i{width:23px;height:23px}
+.prof-av[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);box-shadow:0 0 0 3px var(--accent-ring)}
+.prof-err{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--err)}
+.avatar-btn{appearance:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+.avatar.king .i{color:var(--accent)}
+.avatar.king.ico{color:var(--accent)}
 
 /* ---------- move quality & coach ---------- */
 .qb{display:inline-flex;align-items:center;gap:4px;flex:none;padding:4px 7px;border-radius:8px;border:1px solid transparent;font-size:11px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:.01em}
@@ -550,6 +577,7 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
   border-top-left-radius:4px;padding:5px 10px;
 }
 .player.talking .say{background:var(--accent-soft);border-color:var(--accent-border)}
+.say.fresh{animation:sayIn .3s var(--ease)}
 .result .res-stats{
   margin:-9px auto 16px;max-width:330px;font-size:11.5px;line-height:1.6;
   color:var(--muted);font-weight:500;white-space:pre-line;
@@ -671,6 +699,13 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 </script>
 </head>
 <body>
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot-in">
+    <span class="boot-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11.2 27.2h17.6a5.1 5.1 0 0 0 .8-10.1 7.2 7.2 0 0 0-13.9-2 5.9 5.9 0 0 0-4.5 12.1Z"/></svg></span>
+    <strong>Menyiapkan Catur Elara…</strong>
+    <span class="boot-track" aria-hidden="true"><i></i></span>
+  </div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="p-wK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.63V6M20 8h5"/><path fill="#fff" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="#fff" d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol><symbol id="p-wQ" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0m16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/></g></symbol><symbol id="p-wR" viewBox="0 0 45 45"><g fill="#fff" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3-3v-4h21v4zm-1-22V9h4v2h5V9h5v2h5V9h4v5"/><path d="m34 14-3 3H14l-3-3"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M31 17v12.5H14V17"/><path d="m31 29.5 1.5 2.5h-20l1.5-2.5"/><path fill="none" stroke-linejoin="miter" d="M11 14h23"/></g></symbol><symbol id="p-wB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="#fff" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol><symbol id="p-wN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="#fff" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path fill="#000" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5"/></g></symbol><symbol id="p-wP" viewBox="0 0 45 45"><path fill="#fff" stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></symbol><symbol id="p-bK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.6V6"/><path fill="#000" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="#000" d="M11.5 37a22.3 22.3 0 0 0 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path stroke-linejoin="miter" d="M20 8h5"/><path stroke="#ececec" d="M32 29.5s8.5-4 6-9.7C34.1 14 25 18 22.5 24.6v2.1-2.1C20 18 9.9 14 7 19.9c-2.5 5.6 4.8 9 4.8 9"/><path stroke="#ececec" d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol><symbol id="p-bQ" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" stroke-linecap="butt" d="M11 38.5a35 35 1 0 0 23 0"/><path fill="none" stroke="#ececec" d="M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"/></g></symbol><symbol id="p-bR" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#ececec" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g></symbol><symbol id="p-bB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="#000" stroke-linecap="butt"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke="#ececec" stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol><symbol id="p-bN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#000" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="#000" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3"/><path fill="#ececec" stroke="#ececec" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5"/><path fill="#ececec" stroke="none" d="m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z"/></g></symbol><symbol id="p-bP" viewBox="0 0 45 45"><path stroke="#000" stroke-linecap="round" stroke-width="1.5" d="M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z"/></symbol></defs></svg>
 
 <div class="app">
@@ -888,10 +923,25 @@ button:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
       </div>
     </div>
   </section>
+
+  <section class="sheet slim" id="sheet-profile" role="dialog" aria-modal="true" aria-labelledby="t-profile">
+    <div class="sheet-head">
+      <h2 id="t-profile">Profil pemain</h2>
+      <button class="x" type="button" data-close aria-label="Tutup" id="btnProfileX" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="prof-sub" id="profileSub"></p>
+    <div class="field">
+      <label class="label" for="profileName">Nama</label>
+      <input type="text" id="profileName" class="token-input prof-name" maxlength="16" placeholder="Nama kamu" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-label="Nama pemain">
+    </div>
+    <span class="label" style="display:block">Avatar</span>
+    <div class="prof-grid" id="profGrid" role="radiogroup" aria-label="Avatar profil"></div>
+    <p class="prof-err" id="profErr" hidden>Isi nama dulu ya.</p>
+    <button type="button" class="btn primary block" id="btnProfileSave">Simpan &amp; lanjut</button>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="chat-pop" id="chatPop" role="status" aria-live="polite" hidden></div>
 
 <script id="sf-js" type="text/plain">/*!
  * Stockfish.js 19 (c) 2026, Chess.com, LLC
@@ -4482,6 +4532,135 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   }
 
 
+  /* ------------------------------------------------------------------ profil */
+  var PROF_KEY = 'catur-profile-v1';
+  var AVATARS = [
+    { id: 'knight', label: 'Kuda', piece: 'n' },
+    { id: 'queen', label: 'Ratu', piece: 'q' },
+    { id: 'rook', label: 'Benteng', piece: 'r' },
+    { id: 'bishop', label: 'Gajah', piece: 'b' },
+    { id: 'king', label: 'Raja', piece: 'k' },
+    { id: 'pawn', label: 'Pion', piece: 'p' },
+    { id: 'cloud', label: 'Awan', icon: 'cloud' },
+    { id: 'fish', label: 'Ikan', icon: 'fish' }
+  ];
+  var CLOUD_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11.2 27.2h17.6a5.1 5.1 0 0 0 .8-10.1 7.2 7.2 0 0 0-13.9-2 5.9 5.9 0 0 0-4.5 12.1Z" fill="currentColor"/></svg>';
+  var profile = { name: '', avatar: 'knight' };
+  var profDraft = { avatar: 'knight' };
+  var profileOnboard = false;
+
+  function findAvatar(id) {
+    for (var i = 0; i < AVATARS.length; i++) if (AVATARS[i].id === id) return AVATARS[i];
+    return AVATARS[0];
+  }
+  function loadProfile() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PROF_KEY) || 'null');
+      if (p && typeof p.name === 'string' && p.name.trim()) {
+        profile.name = p.name.trim().replace(/\s+/g, ' ').slice(0, 16);
+        profile.avatar = findAvatar(p.avatar).id;
+      }
+    } catch (e) {}
+  }
+  function storeProfile() {
+    try { localStorage.setItem(PROF_KEY, JSON.stringify(profile)); } catch (e) {}
+  }
+  function profilePayload() {
+    return { name: profile.name || 'Pemain', avatar: profile.avatar };
+  }
+  function myName() { return profile.name || 'Kamu'; }
+  function profileOfCid(cid) {
+    if (!cid || !online.room || !online.room.profiles || typeof online.room.profiles !== 'object') return null;
+    var p = online.room.profiles[cid];
+    if (!p || typeof p !== 'object') return null;
+    return { name: typeof p.name === 'string' ? p.name.trim().slice(0, 16) : '', avatar: findAvatar(p.avatar).id };
+  }
+  function oppProfile() {
+    if (settings.mode !== 'online' || !online.room || !online.cid) return null;
+    var oppSeat = online.color === 'w' ? 'black' : 'white';
+    var oc = online.room[oppSeat];
+    return oc ? profileOfCid(oc) : null;
+  }
+  function oppName() {
+    var p = oppProfile();
+    return (p && p.name) ? p.name : 'Lawan';
+  }
+  function avatarInner(av, side) {
+    var a = findAvatar(av);
+    side = side === 'b' ? 'b' : 'w';
+    if (a.piece) return '<svg viewBox="0 0 45 45" aria-hidden="true"><use href="#p-' + side + a.piece.toUpperCase() + '"></use></svg>';
+    return a.icon === 'cloud' ? CLOUD_MARK : ICONS.fish;
+  }
+  function avatarBox(av, side, asButton) {
+    var a = findAvatar(av);
+    var cls = 'avatar king ' + side + (a.icon ? ' ico' : '');
+    var inner = avatarInner(a.id, side);
+    if (asButton) return '<button type="button" class="' + cls + ' avatar-btn" id="btnProfileEdit" aria-label="Ganti profil" title="Ganti profil">' + inner + '</button>';
+    return '<div class="' + cls + '" aria-hidden="true">' + inner + '</div>';
+  }
+  function renderProfileSheet(onboard) {
+    profileOnboard = !!onboard;
+    profDraft.avatar = profile.avatar;
+    var grid = $('#profGrid');
+    if (grid) {
+      var html = '';
+      for (var i = 0; i < AVATARS.length; i++) {
+        var a = AVATARS[i];
+        html += '<button type="button" class="prof-av" role="radio" data-av="' + a.id + '" aria-checked="' + (a.id === profile.avatar ? 'true' : 'false') + '" aria-label="' + a.label + '">' +
+          avatarBox(a.id, 'w', false) + '<small>' + a.label + '</small></button>';
+      }
+      grid.innerHTML = html;
+    }
+    var nm = $('#profileName');
+    if (nm) nm.value = profile.name || '';
+    var err = $('#profErr'); if (err) err.hidden = true;
+    var x = $('#btnProfileX'); if (x) x.hidden = !!onboard;
+    var title = $('#t-profile'); if (title) title.textContent = onboard ? 'Selamat datang di Catur Elara' : 'Profil pemain';
+    var sub = $('#profileSub');
+    if (sub) sub.textContent = onboard
+      ? 'Isi nama dan pilih avatar dulu, biar lawan tahu siapa yang main. Profil ini dipakai saat melawan Stockfish dan saat main online.'
+      : 'Ubah nama atau avatar profilmu. Perubahan langsung dipakai saat melawan Stockfish dan main online.';
+    var save = $('#btnProfileSave'); if (save) save.textContent = onboard ? 'Simpan & lanjut' : 'Simpan profil';
+  }
+  function openProfileSheet(onboard) {
+    if (!onboard && !profile.name) onboard = true;
+    renderProfileSheet(onboard);
+    openSheet('sheet-profile');
+    if (onboard) {
+      var nm = $('#profileName');
+      if (nm) setTimeout(function () { try { nm.focus({ preventScroll: true }); } catch (e) {} }, 140);
+    }
+  }
+  function saveProfileSheet() {
+    var nm = $('#profileName');
+    var name = String(nm && nm.value || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    var err = $('#profErr');
+    if (!name) {
+      if (err) err.hidden = false;
+      if (nm) { try { nm.focus(); } catch (e) {} }
+      return;
+    }
+    profile.name = name;
+    profile.avatar = findAvatar(profDraft.avatar).id;
+    storeProfile();
+    if (settings.mode === 'online' && online.token && online.cid) {
+      if (online.room) {
+        online.room.profiles = online.room.profiles || {};
+        online.room.profiles[online.cid] = profilePayload();
+      }
+      fbCall('PATCH', online.token, { ['profiles/' + online.cid]: profilePayload() }).catch(function () {});
+    }
+    var wasOnboard = profileOnboard;
+    closeSheet();
+    if (wasOnboard) {
+      openStartupSheet();
+    } else {
+      renderAll();
+      renderChat();
+      updateChatBadge();
+    }
+  }
+
   /* ------------------------------------------------------------------ online */
   function getCid() {
     var c = null;
@@ -4682,13 +4861,11 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     }
     if (Array.isArray(online.chat)) renderChat();
     handleDrawOffer(room);
+    var newest = lastOppChat();
+    sayFresh = !!(newest && newest.ts > lastChatTs);
+    if (newest && newest.ts > lastChatTs) lastChatTs = newest.ts;
     renderStatus();
     renderPlayers();
-    var newest = lastOppChat();
-    if (newest && newest.ts > lastChatTs) {
-      lastChatTs = newest.ts;
-      showChatPop();
-    }
     if (activeSheet === 'sheet-chat') markChatSeen(); else updateChatBadge();
     checkOnlineResult();
   }
@@ -4699,9 +4876,10 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var cid = getCid();
     var color = side === 'b' ? 'b' : (side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : 'w');
     var token = genToken();
-    var room = { host: cid, moves: [], createdAt: Date.now(), updatedAt: Date.now(), alive: {} };
+    var room = { host: cid, moves: [], createdAt: Date.now(), updatedAt: Date.now(), alive: {}, profiles: {} };
     room[color === 'w' ? 'white' : 'black'] = cid;
     room.alive[cid] = Date.now();
+    room.profiles[cid] = profilePayload();
     toast('Membuat room\u2026');
     fbCall('PUT', token, room).then(function () {
       online.creating = false;
@@ -4736,6 +4914,9 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
         online.color = room.white === cid ? 'w' : 'b';
         online.room = room;
         online.resultShown = false;
+        room.profiles = room.profiles && typeof room.profiles === 'object' ? room.profiles : {};
+        room.profiles[cid] = profilePayload();
+        fbCall('PATCH', token, { ['profiles/' + cid]: profilePayload() }).catch(function () {});
         beginOnlineGame(room);
         return;
       }
@@ -4749,10 +4930,13 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       var patch = {};
       patch[useSeat] = cid;
       patch['alive/' + cid] = Date.now();
+      patch['profiles/' + cid] = profilePayload();
       if (oppGone && oppCid) patch['alive/' + oppCid] = null;
       return fbCall('PATCH', token, patch).then(function () {
         online.joining = false;
         room[useSeat] = cid;
+        room.profiles = room.profiles && typeof room.profiles === 'object' ? room.profiles : {};
+        room.profiles[cid] = profilePayload();
         online.token = token;
         online.cid = cid;
         online.color = useSeat === 'white' ? 'w' : 'b';
@@ -4790,9 +4974,14 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     evalView = null;
     flipped = online.color === 'b';
     chatSeen = Date.now();
+    online.chat = Array.isArray(room.chat) ? room.chat : [];
     lastChatTs = 0;
+    for (var ci = 0; ci < online.chat.length; ci++) {
+      var cm = online.chat[ci];
+      if (cm && cm.from && cm.from !== online.cid && (cm.ts || 0) > lastChatTs) lastChatTs = cm.ts || 0;
+    }
+    sayFresh = false;
     closeSheet();
-    hideChatPop();
     updateChatBadge();
     renderAll();
     sfx('start');
@@ -4929,8 +5118,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   /* chat */
   var chatDirty = false;
   var chatSeen = 0;
-  var chatPopTimer = 0;
   var lastChatTs = 0;
+  var sayFresh = false;
   function lastOppChat() {
     var chat = Array.isArray(online.chat) ? online.chat : [];
     for (var i = chat.length - 1; i >= 0; i--) {
@@ -4938,27 +5127,6 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       if (m && m.from && m.from !== online.cid && m.text) return { text: String(m.text).slice(0, 90), ts: m.ts || 0 };
     }
     return null;
-  }
-  function hideChatPop() {
-    var el = $('#chatPop');
-    if (!el) return;
-    el.classList.remove('in');
-    el.hidden = true;
-  }
-  function showChatPop() {
-    if (settings.mode !== 'online') return;
-    var el = $('#chatPop');
-    if (!el) return;
-    var last = lastOppChat();
-    if (!last || activeSheet === 'sheet-chat') { hideChatPop(); return; }
-    el.innerHTML = '<b>Lawan</b>' + escapeHtml(last.text);
-    el.hidden = false;
-    el.classList.remove('in');
-    void el.offsetWidth;
-    el.classList.add('in');
-    clearTimeout(chatPopTimer);
-    chatPopTimer = setTimeout(hideChatPop, 6000);
-    updateChatBadge();
   }
   function updateChatBadge() {
     var b = $('#chatBadge');
@@ -4980,7 +5148,6 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     for (var i = 0; i < chat.length; i++) {
       if (chat[i] && (chat[i].ts || 0) > chatSeen) chatSeen = chat[i].ts || 0;
     }
-    hideChatPop();
     updateChatBadge();
   }
   function pushChat() {
@@ -5012,8 +5179,8 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     for (var i = 0; i < chat.length; i++) {
       var m = chat[i];
       var mine = m.from === online.cid;
-      var label = mine ? 'Kamu' : 'Lawan';
-      html += '<div class="chat-item ' + (mine ? 'me' : 'opp') + '"><span class="ct">' + label + '</span>' + escapeHtml(m.text || '') + '</div>';
+      var label = mine ? myName() : oppName();
+      html += '<div class="chat-item ' + (mine ? 'me' : 'opp') + '"><span class="ct">' + escapeHtml(label) + '</span>' + escapeHtml(m.text || '') + '</div>';
     }
     list.innerHTML = html;
     list.scrollTop = list.scrollHeight;
@@ -5054,7 +5221,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     online.step = 'choose';
     chatSeen = 0;
     lastChatTs = 0;
-    hideChatPop();
+    sayFresh = false;
     updateChatBadge();
     if (settings.mode === 'online') settings.mode = 'ai';
     if (!silent) {
@@ -5699,10 +5866,19 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       avatar = '<div class="avatar engine" aria-hidden="true">' + ICONS.fish + '</div>';
       name = 'Stockfish 19';
       tag = LEVELS[settings.level].label;
-    } else {
+    } else if (settings.mode === 'two') {
       avatar = '<div class="avatar king ' + side + '" aria-hidden="true"><svg viewBox="0 0 45 45"><use href="#p-' + side + 'K"></use></svg></div>';
-      name = settings.mode === 'two' ? sideName(side) : (settings.mode === 'online' ? (online.color === side ? 'Kamu' : 'Lawan') : 'Kamu');
-      tag = settings.mode === 'two' ? '' : sideName(side);
+      name = sideName(side);
+      tag = '';
+    } else if (settings.mode === 'online' && side !== online.color) {
+      var op = oppProfile();
+      avatar = avatarBox(op ? op.avatar : 'king', side, false);
+      name = escapeHtml(oppName());
+      tag = sideName(side);
+    } else {
+      avatar = avatarBox(profile.avatar, side, true);
+      name = escapeHtml(myName());
+      tag = sideName(side);
     }
     var caps = capturedInfo();
     var list = caps.by[side];
@@ -5720,7 +5896,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (isEngine) say = '<div class="saySlot">' + (taunt && taunt.side === side ? '<div class="say">' + taunt.text + '</div>' : '') + '</div>';
     else if (settings.mode === 'online' && side !== online.color) {
       var oppSay = lastOppChat();
-      say = '<div class="saySlot">' + (oppSay ? '<div class="say">' + escapeHtml(oppSay.text) + '</div>' : '') + '</div>';
+      say = '<div class="saySlot">' + (oppSay ? '<div class="say' + (sayFresh ? ' fresh' : '') + '">' + escapeHtml(oppSay.text) + '</div>' : '') + '</div>';
     }
     return '<div class="player ' + slot + (active ? ' active' : '') + (say ? ' talking' : '') + '">' +
       avatar +
@@ -5735,6 +5911,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     var bottom = flipped ? 'b' : 'w';
     $('#oppBar').innerHTML = playerBarHtml(top, 'opp');
     $('#meBar').innerHTML = playerBarHtml(bottom, 'me');
+    sayFresh = false;
   }
 
   function probFromEval(ev) {
@@ -6551,6 +6728,18 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
     if (jt) jt.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); joinOnlineRoom(jt.value); }
     });
+    var mb = $('#meBar');
+    if (mb) mb.addEventListener('click', function (e) {
+      var pb = e.target && e.target.closest && e.target.closest('#btnProfileEdit');
+      if (pb) openProfileSheet(false);
+    });
+    var pn = $('#profileName');
+    if (pn) {
+      pn.addEventListener('input', function () { var pe = $('#profErr'); if (pe) pe.hidden = true; });
+      pn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); saveProfileSheet(); }
+      });
+    }
 
     var overlayDownTarget = null;
     var lastInputBlur = 0;
@@ -6589,9 +6778,17 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       overlayDownTarget = null;
       if (t.closest && t.closest('[data-close]')) {
         if (activeSheet === 'sheet-room') { leaveOnline(); return; }
+        if (activeSheet === 'sheet-profile' && profileOnboard) return;
         if (activeSheet === 'sheet-draw' && online.room && online.room.drawOffer && online.room.drawOffer.from !== online.cid) { rejectDraw(); return; }
         closeSheet(); return;
       }
+      if (t.closest && t.closest('#profGrid [data-av]')) {
+        var avBtn = t.closest('#profGrid [data-av]');
+        profDraft.avatar = avBtn.dataset.av;
+        $$('#profGrid [data-av]').forEach(function (b) { b.setAttribute('aria-checked', b === avBtn ? 'true' : 'false'); });
+        return;
+      }
+      if (t.closest && t.closest('#btnProfileSave')) { saveProfileSheet(); return; }
       if (t.closest && t.closest('#btnPickCreate')) { online.step = 'create'; syncNewSheet(); return; }
       if (t.closest && t.closest('#btnPickJoin')) {
         online.step = 'join'; syncNewSheet();
@@ -6628,6 +6825,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       if (e.key === 'Escape' && overlayEl.classList.contains('open')) {
         var a = document.activeElement;
         if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) { try { a.blur(); } catch (err) {} return; }
+        if (activeSheet === 'sheet-profile' && profileOnboard) return;
         e.preventDefault();
         if (activeSheet === 'sheet-room') leaveOnline();
         else closeSheet();
@@ -6638,12 +6836,7 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
   }
 
   /* --------------------------------------------------------------------- init */
-  function init() {
-    loadState();
-    applyTheme();
-    updateSoundUi();
-    bindEvents();
-    renderAll();
+  function openStartupSheet() {
     var sbc = $('#btnStartupContinue');
     if (sbc) sbc.hidden = !hasActiveSavedGame;
     var sbs = $('#startupSub');
@@ -6651,6 +6844,25 @@ window.ChessJS={BISHOP:BISHOP,BLACK:BLACK,Chess:Chess,DEFAULT_POSITION:DEFAULT_P
       ? 'Ada permainan yang belum selesai. Mau dilanjutkan atau mulai baru?'
       : 'Siap main? Mulai permainan baru dan pilih mode, warna, serta levelnya.';
     openSheet('sheet-startup');
+  }
+
+  function hideBootSplash() {
+    var boot = document.getElementById('boot');
+    if (!boot) return;
+    boot.classList.add('done');
+    setTimeout(function () { if (boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 340);
+  }
+
+  function init() {
+    loadProfile();
+    loadState();
+    applyTheme();
+    updateSoundUi();
+    bindEvents();
+    renderAll();
+    if (!profile.name) openProfileSheet(true);
+    else openStartupSheet();
+    hideBootSplash();
 
     var sfJs = document.getElementById('sf-js');
     var sfWasm = document.getElementById('sf-wasm');
